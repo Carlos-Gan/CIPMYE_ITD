@@ -129,6 +129,19 @@ export default function Home() {
             >
               Cerrar Sesión
             </button>
+            <button
+              onClick={() => navigate('/perfil')} //Navegas a la página de perfil
+              style={{
+                padding: '8px 16px',
+                backgroundColor: '#5d2a4c',
+                color: 'white',
+                border: 'none',
+                borderRadius: '20px',
+                cursor: 'pointer'
+              }}
+            >
+              Perfil
+            </button>
           </div>
         </header>
         {/* Search Bar */}
