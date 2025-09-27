@@ -14,8 +14,18 @@ interface Evento {
   Logo?: string; // si lo usas
 }
 
+interface Alertas {
+  $id: string;
+  Nombre_Alerta: string;
+  Causa: string;
+  Carrera: string;
+  Fecha_Inicio: string;
+  Fecha_Fin: string;
+}
+
 export default function Home() {
   const [eventos, setEventos] = useState<Evento[]>([]);
+  const [alertas, setAlertas] = useState<Alertas[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -49,6 +59,18 @@ export default function Home() {
         );
         console.log('Eventos recibidos:', response.documents);
         setEventos(response.documents as unknown as Evento[]);
+
+        //Si obtiene los datos, busca las alertas
+        const alerts = await databases.listDocuments(
+          '68d6e25f000817163ca6',
+          'alertas_proximas',
+          [
+            Query.orderAsc('Fecha_Inicio')
+          ]
+        );
+        console.log('Alertas recibidas:', alerts.documents);
+        setAlertas(alerts.documents as unknown as Alertas[]);
+
       } catch (error) {
         console.error('No hay sesion activao ha fallado: ', error);
         //Si falla (no hay sesion), que redirija al login
@@ -321,10 +343,37 @@ export default function Home() {
           }
         </div >
 
-        {/* Alertas (puedes hacer lo mismo si tienes una colección de alertas) */}
+        {/* Alertas */}
         < div >
           <h3>Alertas 🚨</h3>
-          <p>Próximamente desde BD...</p>
+          {
+            loading ? (
+              <p>Cargando...</p>
+            ) : alertas.length === 0 ? (
+              <p>No hay eventos proximos.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {alertas.map(alerta => (
+                  <div key={alerta.$id} style={{
+                    backgroundColor: '#be7200ff',
+                    color: 'white',
+                    padding: '10px',
+                    borderRadius: '10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px'
+                  }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold' }}>{alerta.Nombre_Alerta}</div>
+                      <div style={{ fontSize: '12px' }}>{alerta.Causa}</div>
+                      <div style={{ fontSize: '12px' }}>{alerta.Carrera}</div>
+                      <div style={{ fontSize: '12px' }}>{formatDate(alerta.Fecha_Inicio)} a {formatDate(alerta.Fecha_Fin)}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          }
         </div >
       </div >
     </div >
